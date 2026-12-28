@@ -7,6 +7,7 @@ import com.example.demo.Model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 @Service
@@ -89,14 +90,57 @@ public class UserService {
         for(MerchantStock m : merchantStockService.merchantStocks)
             if(m.getProductid().equals(productId)
                     && m.getMerchantid().equals(merchantId)) {
-                if(m.getStock() <= 0)
+                if (m.getStock() <= 0)
                     return "Product is out of stock";
-                if(selectedUser.getBalance() < selectedProduct.getPrice())
+
+                if(m.getExpiryDate() != null && !m.getExpiryDate().isAfter(LocalDate.now())) //check expiry date
+                    return "Product is expired";
+
+                double finalPrice; //check if there is an offer
+
+                if (m.getOfferPrice() == 0)
+                     finalPrice = selectedProduct.getPrice();
+                else
+                    finalPrice = m.getOfferPrice();
+                if (selectedUser.getBalance() < finalPrice)
                     return "Insufficient balance";
                 m.setStock(m.getStock() - 1);
-                selectedUser.setBalance(selectedUser.getBalance() - selectedProduct.getPrice());
+                selectedUser.setBalance(selectedUser.getBalance() - finalPrice);
                 return "Product purchased successfully";
             }
         return "Merchant-stock not found";
     }
+
+    public String checkAllergy(String userId , String productId){
+        User selectedUser = null;
+        Product selectedProduct = null;
+
+        for(User u : users){
+            if(u.getId().equals(userId)){
+                selectedUser = u;
+                break;
+            }
+        }
+        if(selectedUser == null)
+            return "User ID not found";
+        for(Product p : productService.products) {
+            if (p.getId().equals(productId)) {
+                selectedProduct = p;
+                break;
+            }
+        }
+        if(selectedProduct == null)
+            return "Product ID not found";
+
+        if(selectedUser.getAllergies() == null || selectedProduct.getAllergens() == null)
+            return "Allergy information is missing";
+
+        for(String allergy : selectedUser.getAllergies())
+            if(selectedProduct.getAllergens().contains(allergy))
+                return "Allergy warning! ";
+
+        return "No match with recorded allergies";
+    }
+
+
 }

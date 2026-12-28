@@ -1,13 +1,16 @@
 package com.example.demo.Controller;
 
+import com.example.demo.Api.ApiResponse;
 import com.example.demo.Model.MerchantStock;
-import com.example.demo.Model.Product;
 import com.example.demo.Service.MerchantStockService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/v1/merchant-stock")
@@ -49,7 +52,9 @@ public class MerchantStockController {
     }
 
     @PutMapping("/add-stock/{merchantId}/{productId}")
-    public ResponseEntity<?> addStock(@PathVariable String merchantId,@PathVariable String productId ,@RequestBody int amount){
+    public ResponseEntity<?> addStock(@PathVariable String merchantId,
+                                      @PathVariable String productId ,
+                                      @RequestBody int amount){
         String message = merchantStockService.addStock(merchantId, productId , amount);
         if(!message.equals("Restocked successfully"))
             return ResponseEntity.status(400).body(message);
@@ -57,6 +62,21 @@ public class MerchantStockController {
 
     }
 
+    @PutMapping("/discount/{merchantId}")
+    public String applyExpiryDiscounts(@PathVariable String merchantId) {
+        int count = merchantStockService.applyExpiryDiscounts(merchantId);
+        return "Updated stock records: " + count;
+    }
+
+    @GetMapping("/deadline/{days}")
+    public ResponseEntity<?> shopByDeadline(@PathVariable int days) {
+        if (days < 0)
+            return ResponseEntity.status(400)
+                    .body(new ApiResponse("Invalid number of days"));
+
+        return ResponseEntity.status(200)
+                .body(merchantStockService.shopByDeadline(days));
+    }
 
 
 

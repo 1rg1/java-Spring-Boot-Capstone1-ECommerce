@@ -1,5 +1,6 @@
 package com.example.demo.Controller;
 
+import com.example.demo.Api.ApiResponse;
 import com.example.demo.Model.Product;
 import com.example.demo.Model.User;
 import com.example.demo.Service.UserService;
@@ -56,4 +57,19 @@ public class UserController {
 
         return ResponseEntity.status(200).body(message);
     }
+
+    @GetMapping("/check-allergy/{userId}/{productId}")
+    public ResponseEntity<?> checkAllergy(@PathVariable String userId, @PathVariable String productId) {
+        String message = userService.checkAllergy(userId, productId);
+
+        if (message.equals("User ID not found") ||
+                message.equals("Product ID not found") ||
+                message.equals("Allergy information is missing")) {
+            return ResponseEntity.status(400).body(new ApiResponse(message));
+        }
+
+        return ResponseEntity.status(200).body(new ApiResponse(message));
+    }
+
+
 }
