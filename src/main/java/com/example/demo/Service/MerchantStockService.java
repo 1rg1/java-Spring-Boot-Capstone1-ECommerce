@@ -109,42 +109,46 @@ public class MerchantStockService {
     }
 
     //6. Smart Waste Prevention
-    public int applyExpiryDiscounts(String merchantId){
-
+    public int applyExpiryDiscounts(String merchantId){ // Edited
+        boolean found = false;
         int count = 0;
 
         for (MerchantStock m : merchantStocks) {
-            if (!m.getMerchantid().equals(merchantId)
-                    || m.getStock() <= 0 || m.getExpiryDate() == null) {
-                continue;
-            }
+            if (m.getMerchantid().equals(merchantId)) {
+                found= true;
+                if (m.getStock() <= 0 || m.getExpiryDate() == null) {
+                    continue;
+                }
 
-            long daysLeft = ChronoUnit.DAYS.between(
-                    LocalDate.now(), m.getExpiryDate());
+                long daysLeft = ChronoUnit.DAYS.between(
+                        LocalDate.now(), m.getExpiryDate());
 
-            if (daysLeft < 1 || daysLeft > 30) {
-                continue;
-            }
+                if (daysLeft < 1 || daysLeft > 30) {
+                    continue;
+                }
 
-            for (Product p : productService.products) {
-                if (p.getId().equals(m.getProductid())) {
-                    double newPrice;
+                for (Product p : productService.products) {
+                    if (p.getId().equals(m.getProductid())) {
+                        double newPrice;
 
-                    if (daysLeft <= 7)
-                        newPrice = p.getPrice() * 0.50; //50% discount
-                    else if (daysLeft <= 14)
-                        newPrice = p.getPrice() * 0.70; //30% discount
-                    else
-                        newPrice = p.getPrice() * 0.80; //20% discount
+                        if (daysLeft <= 7)
+                            newPrice = p.getPrice() * 0.50; //50% discount
+                        else if (daysLeft <= 14)
+                            newPrice = p.getPrice() * 0.70; //30% discount
+                        else
+                            newPrice = p.getPrice() * 0.80; //20% discount
 
-                    if (m.getOfferPrice() != newPrice) {
-                        m.setOfferPrice(newPrice);
-                        count++;
+                        if (m.getOfferPrice() != newPrice) {
+                            m.setOfferPrice(newPrice);
+                            count++;
+                        }
+                        break;
                     }
-                    break;
                 }
             }
         }
+        if(!found)
+            return -1;  // Edited
         return count;
     }
 

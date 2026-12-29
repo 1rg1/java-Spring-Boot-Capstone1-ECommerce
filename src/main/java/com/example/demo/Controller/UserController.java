@@ -27,35 +27,37 @@ public class UserController {
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         String message = userService.addUser(user);
         if(!message.equals("User added successfully"))
-            return ResponseEntity.status(400).body(message);
-        return ResponseEntity.status(200).body(message);
+            return ResponseEntity.status(400).body(new ApiResponse(message));
+        return ResponseEntity.status(200).body(new ApiResponse(message));
     }
 
     @PutMapping("/update/{id}")
     public ResponseEntity<?> updateUser(@PathVariable String id , @RequestBody@Valid User user){
         String message = userService.updateUser(id,user);
         if(!message.equals("User updated successfully"))
-            return ResponseEntity.status(400).body(message);
+            return ResponseEntity.status(400).body(new ApiResponse(message));
 
-        return ResponseEntity.status(200).body(message);
+        return ResponseEntity.status(200).body(new ApiResponse(message));
     }
 
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<?> deleteUser(@PathVariable String id){
         String message = userService.deleteUser(id);
         if(!message.equals("User deleted successfully"))
-            return ResponseEntity.status(400).body(message);
+            return ResponseEntity.status(400).body(new ApiResponse(message));
 
-        return ResponseEntity.status(200).body(message);
+        return ResponseEntity.status(200).body(new ApiResponse(message));
     }
 
     @PutMapping("/buy-product/{userId}/{productId}/{merchantId}")
-    public ResponseEntity<?> buyProduct(@PathVariable String userId , @PathVariable String productId ,@PathVariable String merchantId){
+    public ResponseEntity<?> buyProduct(@PathVariable String userId ,
+                                        @PathVariable String productId,
+                                        @PathVariable String merchantId){
         String message = userService.buyProduct(userId,productId, merchantId);
         if(!message.equals("Product purchased successfully"))
-            return ResponseEntity.status(400).body(message);
+            return ResponseEntity.status(400).body(new ApiResponse(message));
 
-        return ResponseEntity.status(200).body(message);
+        return ResponseEntity.status(200).body(new ApiResponse(message));
     }
 
     @GetMapping("/check-allergy/{userId}/{productId}")
