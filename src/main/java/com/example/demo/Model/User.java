@@ -4,6 +4,8 @@ import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import java.util.ArrayList;
+
 @Data
 @AllArgsConstructor
 public class User {
@@ -24,4 +26,5 @@ public class User {
     @Positive (message = "Balance have to be positive")
     private double balance;
 
+    private ArrayList<String> allergies = new ArrayList<>();
 }

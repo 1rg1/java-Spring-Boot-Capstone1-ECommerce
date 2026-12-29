@@ -6,6 +6,8 @@ import com.example.demo.Model.Product;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 
 @Service
@@ -14,6 +16,7 @@ public class MerchantStockService {
 
     private final ProductService productService;
     private final MerchantService merchantService;
+
     ArrayList<MerchantStock> merchantStocks = new ArrayList<>();
     //1. Get
     public ArrayList<MerchantStock> getAllMerchantStocks(){
@@ -105,6 +108,67 @@ public class MerchantStockService {
         return "Merchant-Stock not found";
     }
 
+    //6. Smart Waste Prevention
+    public int applyExpiryDiscounts(String merchantId){ // Edited
+        boolean found = false;
+        int count = 0;
+
+        for (MerchantStock m : merchantStocks) {
+            if (m.getMerchantid().equals(merchantId)) {
+                found= true;
+                if (m.getStock() <= 0 || m.getExpiryDate() == null) {
+                    continue;
+                }
+
+                long daysLeft = ChronoUnit.DAYS.between(
+                        LocalDate.now(), m.getExpiryDate());
+
+                if (daysLeft < 1 || daysLeft > 30) {
+                    continue;
+                }
+
+                for (Product p : productService.products) {
+                    if (p.getId().equals(m.getProductid())) {
+                        double newPrice;
+
+                        if (daysLeft <= 7)
+                            newPrice = p.getPrice() * 0.50; //50% discount
+                        else if (daysLeft <= 14)
+                            newPrice = p.getPrice() * 0.70; //30% discount
+                        else
+                            newPrice = p.getPrice() * 0.80; //20% discount
+
+                        if (m.getOfferPrice() != newPrice) {
+                            m.setOfferPrice(newPrice);
+                            count++;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        if(!found)
+            return -1;  // Edited
+        return count;
+    }
+
+    //7. Shop by deadline
+    public ArrayList<MerchantStock> shopByDeadline(int days) {
+        ArrayList <MerchantStock> result = new ArrayList<>();
+        LocalDate today = LocalDate.now();
+
+        for (MerchantStock m : merchantStocks) {
+            if (m.getStock() <= 0 || m.getDeliveryDays() > days)
+                continue;
+
+            LocalDate arrival = today.plusDays(m.getDeliveryDays());
+
+            if (m.getExpiryDate() == null || m.getExpiryDate().isAfter(arrival))
+                result.add(m);
+        }
+
+        return result;
+    }
 
 
 }

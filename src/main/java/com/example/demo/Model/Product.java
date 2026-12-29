@@ -1,11 +1,10 @@
 package com.example.demo.Model;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+
+import java.util.ArrayList;
 
 @Data
 @AllArgsConstructor
@@ -21,4 +20,11 @@ public class Product {
     @NotBlank (message = "Category ID must not be empty")
     private String categoryId;
 
+    private ArrayList<String> allergens = new ArrayList<>();
+    @PositiveOrZero(message = "Previous-price should be positive or zero")
+    private double previousPrice;
+    @PositiveOrZero (message = "Lowest-Price-Last-30-Days should be positive or zero")
+    private double lowestPriceLast30Days;
+
+    private ArrayList<String> compatibleProductIds = new ArrayList<>();
 }

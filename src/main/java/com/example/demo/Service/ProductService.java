@@ -41,12 +41,12 @@ public class ProductService {
             if(product.getId().equals(products.get(i).getId())) {
 
                 for(Category c : categoryService.categories){
-                    if(c.getId().equals(product.getCategoryId())) {                    products.set(i, product);
+                    if(c.getId().equals(product.getCategoryId())) {
                         products.set(i,product);
                         return "Product updated successfully";
+                    }
                 }
                 return "Category ID not found";
-            }
             }
         return "Product ID not found";
     }
@@ -59,6 +59,51 @@ public class ProductService {
             }
         return "Product ID not found";
     }
+
+    //5. Check deal
+    public String checkDeal(String productId) {
+        for (Product p : products) {
+            if (p.getId().equals(productId)) {
+                if (p.getPreviousPrice() == 0 || p.getLowestPriceLast30Days() == 0)
+                    return "Not enough price history to evaluate this deal";
+                if (p.getPrice() >= p.getPreviousPrice())
+                    return "No discount";
+
+                if (p.getPrice() <= p.getLowestPriceLast30Days())
+                    return "Great deal! Lowest price in 30 days";
+
+                return "Discounted, but it was cheaper before";
+            }
+        }
+        return "Product ID not found";
+    }
+
+
+    public String checkCompatibility(String productId , String otherId){
+        Product selectedProduct = null;
+        Product otherProduct = null;
+
+        for(Product p : products) {   // Just find user products
+            if (p.getId().equals(productId))
+                selectedProduct = p;
+
+            if(p.getId().equals(otherId))
+                otherProduct = p;
+        }
+        // check if found
+        if(selectedProduct == null || otherProduct == null)
+            return "Product ID not found";
+
+        // real checking
+        if(selectedProduct.getCompatibleProductIds().contains(otherId))
+            return "Products are compatible";
+
+        return "Compatibility not confirmed";
+    }
+
+
+
+
 
 
 }
